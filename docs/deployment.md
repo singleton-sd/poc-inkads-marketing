@@ -71,12 +71,15 @@ The production build includes a matching `CNAME` file so branch deployments
 retain the custom domain.
 
 Under **Settings > Actions > General > Workflow permissions**, **Read** is
-enough for `GITHUB_TOKEN`. Production and preview deploys mint the
-singleton-release GitHub App (`vars.RELEASE_APP_ID` +
-`secrets.RELEASE_APP_PRIVATE_KEY`, limited to this repository) and push to
-`gh-pages` with that token. Do not fall back to `GITHUB_TOKEN` or a PAT. The
-workflows declare `contents: read` at the workflow level; wider job
-permissions are only `pull-requests: write` on the PR-comment job.
+enough for `GITHUB_TOKEN`. Production deploys mint the singleton-release
+GitHub App (`vars.RELEASE_APP_ID` + `secrets.RELEASE_APP_PRIVATE_KEY`, limited
+to this repository) and push to `gh-pages` with that token, with no
+`GITHUB_TOKEN` or PAT fallback. PR preview deploy and cleanup jobs push with a
+job-scoped `GITHUB_TOKEN` (`contents: write` on those two jobs only), because
+a pull_request run cannot use the main-only release credential
+(singleton-sd/.github#110). The workflows declare `contents: read` at the
+workflow level; the other wider job permission is `pull-requests: write` on
+the PR-comment job.
 
 GitHub provisions the TLS certificate after DNS resolves. Enable **Enforce
 HTTPS** only after the certificate is available.
