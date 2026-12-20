@@ -102,8 +102,16 @@ test("PR workflow publishes subpath previews and updates the PR body", async () 
     /^ {4}permissions:\n {6}contents: read/m,
   );
   assert.doesNotMatch(jobBody(workflow, "build"), /^ {6}contents:\s*write/m);
-  assert.doesNotMatch(jobBody(workflow, "deploy"), /^ {6}contents:\s*write/m);
-  assert.doesNotMatch(jobBody(workflow, "cleanup"), /^ {6}contents:\s*write/m);
+  // PR previews push with a job-scoped GITHUB_TOKEN: a pull_request run
+  // cannot use the main-only release App credential (singleton-sd/.github#110).
+  assert.match(
+    jobBody(workflow, "deploy"),
+    /^ {4}permissions:\n {6}contents: write/m,
+  );
+  assert.match(
+    jobBody(workflow, "cleanup"),
+    /^ {4}permissions:\n {6}contents: write/m,
+  );
   assert.match(
     jobBody(workflow, "comment"),
     /^ {4}permissions:\n {6}contents: read\n {6}pull-requests: write/m,
@@ -114,19 +122,10 @@ test("PR workflow publishes subpath previews and updates the PR body", async () 
     /^ {4}permissions:\n {6}contents: read\n {6}actions: read/m,
   );
   assert.match(workflow, /persist-credentials:\s*false/);
-  assert.match(
-    workflow,
-    /actions\/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3\.3\.0/,
-  );
-  assert.match(workflow, /secrets\.RELEASE_APP_PRIVATE_KEY/);
-  assert.match(workflow, /vars\.RELEASE_APP_ID/);
-  assert.match(workflow, /repositories:\s*poc-inkads-marketing/);
-  assert.match(
-    workflow,
-    /token:\s*\$\{\{\s*steps\.app-token\.outputs\.token\s*\}\}/,
-  );
+  assert.doesNotMatch(workflow, /actions\/create-github-app-token/);
+  assert.doesNotMatch(workflow, /RELEASE_APP_PRIVATE_KEY/);
+  assert.match(workflow, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
   assert.doesNotMatch(workflow, /\|\|\s*github\.token/);
-  assert.doesNotMatch(workflow, /token:\s*\$\{\{\s*github\.token\s*\}\}/);
   assert.match(workflow, /pull-requests:\s*write/);
   assert.match(workflow, /github\.rest\.pulls\.update/);
   assert.match(workflow, /inkads-preview:start/);
