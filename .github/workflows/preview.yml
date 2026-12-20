@@ -173,6 +173,8 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       contains(fromJSON('["opened","reopened","synchronize"]'), github.event.action)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh-pages PR preview push with job-scoped GITHUB_TOKEN (.github#110)
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -185,20 +187,12 @@ jobs:
           path: dist
       # pr-preview-action is composite; wretry cannot wrap it. Retry push races
       # against production / other previews with a second attempt.
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: app-token
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: singleton-sd
-          repositories: poc-inkads-marketing
-          permission-contents: write
       - name: Deploy preview
         id: preview
         continue-on-error: true
         uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
           source-dir: dist
           preview-branch: gh-pages
           pages-base-url: https://inkads.poc.singletonsd.com
@@ -209,7 +203,7 @@ jobs:
         if: steps.preview.outcome == 'failure'
         uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
           source-dir: dist
           preview-branch: gh-pages
           pages-base-url: https://inkads.poc.singletonsd.com
@@ -472,25 +466,19 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.action == 'closed'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh-pages PR preview push with job-scoped GITHUB_TOKEN (.github#110)
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        id: app-token
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: singleton-sd
-          repositories: poc-inkads-marketing
-          permission-contents: write
       - name: Remove preview
         id: remove_preview
         continue-on-error: true
         uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
           source-dir: dist
           preview-branch: gh-pages
           pages-base-url: https://inkads.poc.singletonsd.com
@@ -501,7 +489,7 @@ jobs:
         if: steps.remove_preview.outcome == 'failure'
         uses: rossjrw/pr-preview-action@ffa7509e91a3ec8dfc2e5536c4d5c1acdf7a6de9 # v1.8.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ github.token }}
           source-dir: dist
           preview-branch: gh-pages
           pages-base-url: https://inkads.poc.singletonsd.com
