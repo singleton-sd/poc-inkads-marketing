@@ -82,8 +82,7 @@ test("editorial docs describe email-templates layout and Decap boundary", async 
   assert.match(documentation, /metadata\.json/);
   assert.match(documentation, /preview\.json/);
   assert.match(documentation, /Not a Decap collection/i);
-  assert.match(documentation, /post-kit-publish/);
-  assert.match(documentation, /publish-email-templates\.yml/);
+  assert.match(documentation, /check-email-templates\.yml/);
   assert.match(documentation, /templates:compile/);
   assert.match(documentation, /Never commit PostKit API keys/i);
   assert.doesNotMatch(documentation, forbiddenSecretPattern);
