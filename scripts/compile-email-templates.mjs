@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Compile every PostKit template under content/email-templates without uploading.
- * Used locally and on PRs so compile failures fail CI before Azure publish.
+ * Used locally and on PRs so compile failures fail CI. Nothing is published.
  */
 import { readdir } from "node:fs/promises";
 import path from "node:path";

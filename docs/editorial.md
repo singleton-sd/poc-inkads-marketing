@@ -135,7 +135,7 @@ Seeded keys today:
 
 | Key                          | Purpose                                                 |
 | ---------------------------- | ------------------------------------------------------- |
-| `demo.welcome`               | Compile-clean fixture for publish CI                    |
+| `demo.welcome`               | Compile-clean fixture for the CI check                  |
 | `marketing.waitlist-confirm` | Waitlist confirmation (unused; leads go to `/v1/leads`) |
 
 **Not a Decap collection.** Do not model EmailBuilder JSON as widgets in
@@ -151,12 +151,11 @@ the shared Decap OAuth on the Singleton SD API gateway for GitHub OAuth and
 open PRs for
 `content/email-templates/<key>/{template,metadata,preview}.json`. Do not put a
 temporary SPA in this repository while waiting. Send-test needs a trusted BFF
-(#102) after templates are published (#100).
+(#102) and a way to publish templates, which this repository no longer has.
 
-On merge to `main`, `.github/workflows/publish-email-templates.yml` runs
-`post-kit-publish` (OIDC → Blob) for tenant `inkads`. PRs only compile
-(`pnpm templates:compile`). See [`docs/deployment.md`](deployment.md) for
-storage account / RBAC. Authoring rules:
+`.github/workflows/check-email-templates.yml` compiles the templates on PRs and
+on `main` (`pnpm templates:compile`). It does not publish them. See
+[`docs/deployment.md`](deployment.md). Authoring rules:
 [`docs/guides/template-authoring.md`](https://github.com/singleton-sd/post-kit/blob/main/docs/guides/template-authoring.md).
 
 Never commit PostKit API keys or other secrets under `content/email-templates/`.

@@ -9,9 +9,8 @@ template key and must contain:
 
 These files are **not** an Astro content collection and are **not** edited
 through Decap. An in-browser editor is deferred until PostKit ships
-`EmailTemplateAdmin` (then marketing #101). Publishing with CI
-(`post-kit-publish`) runs on merge to `main` via
-`.github/workflows/publish-email-templates.yml`; see
+`EmailTemplateAdmin` (then marketing #101). CI compiles them to check them, via
+`.github/workflows/check-email-templates.yml`, and does not publish them; see
 [`docs/editorial.md`](../../docs/editorial.md) and
 [`docs/deployment.md`](../../docs/deployment.md).
 

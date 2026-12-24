@@ -1,0 +1,49 @@
+# Compile PostKit email templates to check them. Nothing is published.
+
+name: Check email templates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/email-templates/**"
+      - ".github/workflows/check-email-templates.yml"
+      - "scripts/compile-email-templates.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+  pull_request:
+    paths:
+      - "content/email-templates/**"
+      - ".github/workflows/check-email-templates.yml"
+      - "scripts/compile-email-templates.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: check-email-templates-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Compile email templates
+        run: pnpm templates:compile

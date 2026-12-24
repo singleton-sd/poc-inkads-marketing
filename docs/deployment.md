@@ -135,37 +135,15 @@ same host under `/pr-preview/pr-<n>/`, so `Origin` remains
 | --------------------------- | -------------------------------------------------- |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key baked into static JS |
 
-Email-template publish still uses Azure OIDC (`AZURE_CLIENT_ID`,
-`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) as documented below. The marketing
-site build no longer reads PostKit App Configuration.
+The site build and the email template check use no Azure login.
 
-### Email template publish (Blob)
+### Email template check
 
-`.github/workflows/publish-email-templates.yml` compiles
-`content/email-templates/` on PRs and, on `main` (or `workflow_dispatch`),
-runs `post-kit-publish` over OIDC into Azure Blob:
+`.github/workflows/check-email-templates.yml` compiles
+`content/email-templates/` on PRs and on `main`. Nothing is published: the
+publish to Azure Blob storage was retired in December 2026.
 
-```text
-tenants/inkads/{environment}/templates/{key}/template.html
-tenants/inkads/{environment}/templates/{key}/metadata.json
-tenants/inkads/{environment}/templates/{key}/manifest.json
-```
-
-| Setting         | Default                                    | Override variable                    |
-| --------------- | ------------------------------------------ | ------------------------------------ |
-| Tenant          | `inkads`                                   | (fixed)                              |
-| Environment     | `production` on `main`; else `development` | `workflow_dispatch` input            |
-| Storage account | `ssdpostkitstprodae`                       | `POSTKIT_TEMPLATE_STORAGE_ACCOUNT`   |
-| Container       | `templates`                                | `POSTKIT_TEMPLATE_STORAGE_CONTAINER` |
-
-Uses the same `AZURE_CLIENT_ID` / `AZURE_TENANT_ID` / `AZURE_SUBSCRIPTION_ID`
-OIDC variables for email-template publish. That identity also needs **Storage Blob Data
-Contributor** (or narrower container scope) on the template storage account —
-App Configuration Data Reader alone is not enough to publish. Never put
-storage account keys, connection strings, or `POSTKIT_API_KEY` in GitHub
-Secrets or this repository.
-
-Local compile check (no Azure):
+Local compile check:
 
 ```sh
 pnpm templates:compile
