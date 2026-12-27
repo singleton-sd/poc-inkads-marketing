@@ -34,7 +34,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@hookform/resolvers": "^5.9.1",
     "@singleton-sd/inkads-epaper-renderer": "1.4.1",
-    "astro": "^7.2.3",
+    "astro": "^7.4.7",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.87.0",
